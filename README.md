@@ -1,11 +1,11 @@
 # Windows Memory Cleaner Enhanced (WinMemoryCleanerEnhanced)
 
-[![](https://img.shields.io/badge/WINDOWS-XP%20%E2%80%93%2011-blue?style=for-the-badge)](#windows-memory-cleaner-enhanced-winmemorycleanerenhanced) [![](https://img.shields.io/badge/SERVER-2003%20%E2%80%93%202025-blue?style=for-the-badge)](#windows-memory-cleaner-enhanced-winmemorycleanerenhanced) [![](https://img.shields.io/github/license/IgorMundstein/WinMemoryCleaner?color=2ea44f&style=for-the-badge)](/LICENSE) [![](https://img.shields.io/github/downloads/IgorMundstein/WinMemoryCleaner/total?color=orange&style=for-the-badge)](https://github.com/IgorMundstein/WinMemoryCleaner/releases/latest)
+[![](https://img.shields.io/badge/WINDOWS-10%20%E2%80%93%2011-blue?style=for-the-badge)](#windows-memory-cleaner-enhanced-winmemorycleanerenhanced) [![](https://img.shields.io/badge/RUST-GPUI%20(iGPU)-orange?style=for-the-badge)](#windows-memory-cleaner-enhanced-winmemorycleanerenhanced) [![](https://img.shields.io/github/license/IgorMundstein/WinMemoryCleaner?color=2ea44f&style=for-the-badge)](/LICENSE)
 
 > **Credits & Original Project:** Originally created and developed by **[Igor Mundstein](https://github.com/IgorMundstein)** ([WinMemoryCleaner Repository](https://github.com/IgorMundstein/WinMemoryCleaner)).  
-> **Enhanced Edition:** Modernized, optimized, and maintained with assistance from **Antigravity**.
+> **Enhanced Edition (v4.0.0+):** Completely rewritten in **Rust** with **GPUI** (iGPU-accelerated UI, zero .NET dependency, ultra-low RAM footprint), inspired by [Arke](https://github.com/Koimsurai/Arke), with assistance from **Antigravity**.
 
-WinMemoryCleanerEnhanced is a free RAM cleaner that effectively optimizes memory areas by utilizing the native Windows API. This can help improve performance when programs do not properly release allocated memory. Featuring a user-friendly interface and intelligent functionality, this portable application requires no installation; however, it does need administrator privileges to run.
+WinMemoryCleanerEnhanced is a free, native Rust RAM cleaner that optimizes Windows memory areas using direct Win32/NT API calls. Built with **GPUI** for smooth iGPU-accelerated rendering and deterministic memory management, this portable application requires no .NET Framework or installation; however, it needs administrator privileges for deep system-level memory cleaning.
 
 [![](./docs/assets/images/main-window-enhanced.png)](#windows-memory-cleaner-enhanced-winmemorycleanerenhanced)
 
@@ -145,34 +145,19 @@ You must run these headless operations with administrator privileges.
 
 ### 🔳 Console Mode
 
-Run optimizations silently for scripting and automation. Use any combination of the following arguments:
-
-- `/CombinedPageList`
-- `/ModifiedFileCache`
-- `/ModifiedPageList`
-- `/RegistryCache`
-- `/StandbyList` or `/StandbyListLowPriority`
-- `/SystemFileCache`
-- `/WorkingSet`
-
-**> Command-line example:**
+Run optimizations headlessly for scripting and automation (~1–2 MB RAM):
 
 ```cmd
-{path}\WinMemoryCleanerEnhanced.exe /ModifiedFileCache /StandbyList /WorkingSet
+{path}\WinMemoryCleanerEnhanced.exe --clean
 ```
 
 ### ⚙️ Windows Service Mode
 
-For continuous, hands-off optimization, install the application as a background service. The installation will close some processes to install or uninstall the service without requiring a system restart, and log files will be generated along with the .exe file. Some application settings will be modified based on recommendations. You can still open the application (GUI) and configure it as desired. The service will utilize these settings.
+For continuous, hands-off optimization, register and run the executable as a Windows Service (`--service` entry point):
 
-✅ **Install Service:**
 ```cmd
-{path}\WinMemoryCleanerEnhanced.exe /Install
-```
-
-❌ **Uninstall Service:**
-```cmd
-{path}\WinMemoryCleanerEnhanced.exe /Uninstall
+sc create WinMemoryCleanerEnhanced binPath= "\"{path}\WinMemoryCleanerEnhanced.exe\" --service" start= auto
+sc start WinMemoryCleanerEnhanced
 ```
 
 ## 🔧 Troubleshooting
@@ -311,21 +296,17 @@ WinMemoryCleanerEnhanced is the **antivirus serum**. It's not a magical cure-all
 
 This project exists to serve the users who were left behind by the march of technology, and to restore faith that a utility can be both effective and honest.
 
-### 💭 What are the project requirements?
+### 💭 What is the architecture?
 
-- Logging to Windows Event Viewer
-- Minimalistic user interface using Windows Presentation Foundation (WPF) and single-page application (SPA) architecture
-- Model-View-ViewModel (MVVM) design pattern
-- No third-party dependencies
-- Portable (Single executable file)
-- Right-to-left language support and bidirectional text
-- Use of S.O.L.I.D. principles in object-oriented programming (limited due to the legacy .NET 4.0 framework)
-- Use of Windows API methods for memory management
-- Windows retro-compatibility (Windows XP, Server 2003, and later)
+- **100% Rust Workspace** (`crates/core`, `crates/platform`, `crates/app`) — zero .NET Framework or CLR overhead
+- **GPUI** (`gpui-pre` Direct3D 11 iGPU-accelerated rendering) with Dark & Light themes
+- Direct Win32 & NT API calls (`NtSetSystemInformation`, `EmptyWorkingSet`, `SetSystemFileCacheSize`, `DeviceIoControl`, `GlobalMemoryStatusEx`)
+- Portable single native executable with compile-time embedded themes and all 31 localizations
+- Automatic self working-set trimming (`EmptyWorkingSet`) after optimization and at startup
 
 ### 💭 Where does the app save the settings?
 
-They are saved in the Windows registry path `Computer\HKEY_LOCAL_MACHINE\Software\WinMemoryCleaner`
+Settings are stored as JSON in `%APPDATA%\WinMemoryCleanerEnhanced\settings.json`.
 
 ### 💭 Why has the app been flagged as Malware/Virus and blocked by Windows Defender, SmartScreen, or Antivirus?
 
@@ -344,12 +325,10 @@ WinMemoryCleanerEnhanced can be run headless from scripts, batch files, shortcut
 
 | Argument | Description |
 |:---|:---|
-| `/Optimize` or `/Clean` or `/Silent` | Runs memory optimization silently in the background and exits immediately. Uses configured memory areas if none are explicitly specified. |
-| `/All` | Optimizes all supported memory areas (Working Set, System File Cache, Modified File Cache, Standby List, Low-Priority Standby List, Modified Page List, Combined Page List, Registry Cache). |
-| `/{MemoryArea}` | Specifies one or more individual memory areas to clean. Valid values: `/WorkingSet`, `/SystemFileCache`, `/ModifiedFileCache`, `/StandbyList`, `/StandbyListLowPriority`, `/ModifiedPageList`, `/CombinedPageList`, `/RegistryCache`. Multiple switches can be combined (e.g. `WinMemoryCleanerEnhanced.exe /WorkingSet /StandbyList`). |
-| `/Install` | Installs and starts the background Windows Service. |
-| `/Uninstall` | Uninstalls the Windows Service, removes logon scheduled tasks and registry run keys, and cleans up temporary update files. |
-| `/Reset` | Resets all settings to their default configuration while preserving language preference. |
+| `--clean`, `--optimize`, `--all`, `/optimize` | Runs memory optimization headlessly for all configured memory areas, prints freed RAM, and exits immediately. |
+| `--silent`, `/silent` | Launches the tray/background app minimized without showing the main window. |
+| `--service`, `/service` | Runs as a Windows Service (for use with `sc create` / Service Control Manager). |
+| `--reset`, `/reset` | Resets `settings.json` to factory defaults. |
 
 ### Automating Optimization on Specific App Launch
 
@@ -377,12 +356,12 @@ To trigger memory cleanup whenever a specific application (such as a game or IDE
 
 ## 🛠️ Building & Publishing from Source
 
-WinMemoryCleanerEnhanced compiles into a single, portable, self-contained executable under 1.2MB with zero external DLL dependencies and full backward compatibility from Windows XP / Server 2003 through Windows 11.
+WinMemoryCleanerEnhanced compiles into a single, portable native Windows executable with zero .NET runtime dependencies.
 
 ### Prerequisites
-- Windows OS (Windows XP or later)
-- Microsoft .NET Framework 4.0 or higher
-- Visual Studio (2015, 2017, 2019, or 2022) or MSBuild 4.0+
+- Windows 10 / 11 (x64)
+- Rust toolchain (`1.100.1`, enforced via `rust-toolchain.toml`)
+- Visual Studio C++ Build Tools + Windows SDK (for `link.exe` and `fxc.exe` shader compilation), or MinGW-w64 (`x86_64-pc-windows-gnu`)
 
 ### Build Instructions
 
@@ -392,20 +371,19 @@ WinMemoryCleanerEnhanced compiles into a single, portable, self-contained execut
    cd WinMemoryCleanerEnhanced
    ```
 
-2. **Restore NuGet dependencies:**
+2. **Run tests:**
    ```cmd
-   src\nuget.exe restore src\WinMemoryCleaner.sln
+   cargo test --workspace
    ```
 
 3. **Build the release binary:**
    ```cmd
-   msbuild src\WinMemoryCleaner.csproj /p:Configuration=Release
+   cargo build --release -p wmc-app
    ```
-   Or open `src\WinMemoryCleaner.sln` in Visual Studio and build with `Release` configuration.
 
 4. **Executable Location:**
    The compiled standalone binary is placed at:
-   `src\bin\Release\WinMemoryCleanerEnhanced.exe`
+   `target\release\wmc-app.exe` (packaged as `WinMemoryCleanerEnhanced.exe` in releases).
 
 ## 🌐 Translation
 
