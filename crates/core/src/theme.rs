@@ -21,8 +21,8 @@ pub struct ThemePalette {
     pub secondary_foreground: String,
 }
 
-const DARK_THEME_JSON: &str = include_str!("../../../src/Resources/Themes/DarkTheme.json");
-const LIGHT_THEME_JSON: &str = include_str!("../../../src/Resources/Themes/LightTheme.json");
+const DARK_THEME_JSON: &str = include_str!("../../../resources/Themes/DarkTheme.json");
+const LIGHT_THEME_JSON: &str = include_str!("../../../resources/Themes/LightTheme.json");
 
 impl ThemePalette {
     pub fn load(mode: ThemeMode) -> Self {

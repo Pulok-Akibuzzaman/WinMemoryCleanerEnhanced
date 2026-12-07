@@ -13,9 +13,11 @@ WinMemoryCleanerEnhanced is a free, native Rust RAM cleaner that optimizes Windo
 
 [![](https://img.shields.io/github/v/release/Pulok-Akibuzzaman/WinMemoryCleanerEnhanced?style=for-the-badge&label=Release&color=blue)](https://github.com/Pulok-Akibuzzaman/WinMemoryCleanerEnhanced/releases/latest/download/WinMemoryCleanerEnhanced.exe)
 
-WinMemoryCleanerEnhanced is distributed as a single, portable executable file (`WinMemoryCleanerEnhanced.exe`). No installation, setup, or package managers are required—simply download the executable and run it with administrator privileges.
+WinMemoryCleanerEnhanced is distributed as both a **Portable** executable (`WinMemoryCleanerEnhanced.exe` / `.zip`) and a **Windows Installer** (`WinMemoryCleanerEnhanced-Setup.exe`). Simply download your preferred package and run it with administrator privileges.
 
-👉 **[Download Latest WinMemoryCleanerEnhanced.exe](https://github.com/Pulok-Akibuzzaman/WinMemoryCleanerEnhanced/releases/latest/download/WinMemoryCleanerEnhanced.exe)** or browse all releases on the **[Releases Page](https://github.com/Pulok-Akibuzzaman/WinMemoryCleanerEnhanced/releases/latest)**.
+- **Portable:** 👉 **[Download WinMemoryCleanerEnhanced.exe](https://github.com/Pulok-Akibuzzaman/WinMemoryCleanerEnhanced/releases/latest/download/WinMemoryCleanerEnhanced.exe)** (or **[WinMemoryCleanerEnhanced.zip](https://github.com/Pulok-Akibuzzaman/WinMemoryCleanerEnhanced/releases/latest/download/WinMemoryCleanerEnhanced.zip)**)
+- **Installer:** 👉 **[Download WinMemoryCleanerEnhanced-Setup.exe](https://github.com/Pulok-Akibuzzaman/WinMemoryCleanerEnhanced/releases/latest/download/WinMemoryCleanerEnhanced-Setup.exe)**
+- **All Releases:** Browse all versions and `checksums.txt` on the **[Releases Page](https://github.com/Pulok-Akibuzzaman/WinMemoryCleanerEnhanced/releases/latest)**
 
 ## 🚀 Features
 
@@ -387,7 +389,7 @@ WinMemoryCleanerEnhanced compiles into a single, portable native Windows executa
 
 ## 🌐 Translation
 
-If you're a native speaker of a language other than English, you can contribute by translating the [English.json](/src/Resources/Localization/English.json) file.
+If you're a native speaker of a language other than English, you can contribute by translating the [English.json](/resources/Localization/English.json) file.
 
 **Please note:** Translated texts should be provided in **lowercase**. The application will automatically handle capitalization as needed for the user interface.
 

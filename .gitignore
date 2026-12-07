@@ -27,6 +27,7 @@ mono_crash.*
 # Build results
 /WinMemoryCleaner.exe
 /WinMemoryCleanerEnhanced.exe
+/WinMemoryCleanerEnhanced-Setup.exe
 /WinMemoryCleanerEnhanced.zip
 /checksums.txt
 [Dd]ebug/

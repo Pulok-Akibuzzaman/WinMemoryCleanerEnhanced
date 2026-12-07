@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - 'crates/**'
+      - 'resources/**'
+      - 'installer/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'rust-toolchain.toml'
@@ -62,16 +64,27 @@ jobs:
         shell: pwsh
         run: cargo build --release -p wmc-app
 
-      - name: Package Release Files
+      - name: Package Portable & Installer Releases
         shell: pwsh
         run: |
+          $ver = "${{ steps.version.outputs.app_version }}"
           $sourceExe = "target\release\wmc-app.exe"
           if (-Not (Test-Path $sourceExe)) {
             Write-Error "Release binary not found at $sourceExe"
             exit 1
           }
           Copy-Item -Path $sourceExe -Destination "WinMemoryCleanerEnhanced.exe" -Force
-          Compress-Archive -Path "WinMemoryCleanerEnhanced.exe", "README.md", "CHANGELOG.md" -DestinationPath "WinMemoryCleanerEnhanced.zip" -Force
+          Compress-Archive -Path "WinMemoryCleanerEnhanced.exe", "README.md", "CHANGELOG.md", "LICENSE" -DestinationPath "WinMemoryCleanerEnhanced.zip" -Force
+
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-Not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "/DMyAppVersion=$ver" "installer\setup.iss"
+          if ($LASTEXITCODE -ne 0 -or -Not (Test-Path "WinMemoryCleanerEnhanced-Setup.exe")) {
+            Write-Error "Inno Setup failed to build WinMemoryCleanerEnhanced-Setup.exe"
+            exit 1
+          }
 
       - name: Upload release artifacts
         uses: actions/upload-artifact@v4
@@ -80,6 +93,7 @@ jobs:
           path: |
             WinMemoryCleanerEnhanced.exe
             WinMemoryCleanerEnhanced.zip
+            WinMemoryCleanerEnhanced-Setup.exe
           retention-days: 30
 
   release:
@@ -98,7 +112,7 @@ jobs:
         shell: pwsh
         working-directory: release_artifacts
         run: |
-          Get-FileHash -Algorithm SHA256 -Path "WinMemoryCleanerEnhanced.exe", "WinMemoryCleanerEnhanced.zip" | ForEach-Object {
+          Get-FileHash -Algorithm SHA256 -Path "WinMemoryCleanerEnhanced.exe", "WinMemoryCleanerEnhanced.zip", "WinMemoryCleanerEnhanced-Setup.exe" | ForEach-Object {
             $_.Hash.ToLower() + "  " + (Split-Path -Leaf $_.Path)
           } | Out-File -FilePath "checksums.txt" -Encoding utf8
           Write-Host "Generated checksums.txt:"; cat checksums.txt
@@ -149,11 +163,13 @@ jobs:
 
             ### Files Included:
             - `WinMemoryCleanerEnhanced.exe` (Portable native executable)
-            - `WinMemoryCleanerEnhanced.zip` (Complete archive with README and CHANGELOG)
+            - `WinMemoryCleanerEnhanced.zip` (Portable archive with README, CHANGELOG, and LICENSE)
+            - `WinMemoryCleanerEnhanced-Setup.exe` (Windows Installer)
             - `checksums.txt` (SHA-256 verification hashes)
           files: |
             release_artifacts/WinMemoryCleanerEnhanced.exe
             release_artifacts/WinMemoryCleanerEnhanced.zip
+            release_artifacts/WinMemoryCleanerEnhanced-Setup.exe
             release_artifacts/checksums.txt
           draft: false
           prerelease: false
