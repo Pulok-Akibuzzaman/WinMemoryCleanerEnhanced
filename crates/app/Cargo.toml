@@ -1,0 +1,28 @@
+[package]
+name = "wmc-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+wmc-core = { workspace = true }
+wmc-platform = { workspace = true }
+anyhow = { workspace = true }
+gpui = { workspace = true }
+gpui_platform = { workspace = true }
+global-hotkey = { workspace = true }
+log = { workspace = true }
+parking_lot = { workspace = true }
+tray-icon = { workspace = true }
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+# Embed Windows icon and manifest if needed

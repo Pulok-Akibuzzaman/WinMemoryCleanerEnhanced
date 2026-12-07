@@ -3,12 +3,20 @@
 ##
 ## Get latest from https://github.com/github/gitignore/blob/main/VisualStudio.gitignore
 
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
 # User-specific files
 *.rsuser
 *.suo
 *.user
 *.userosscache
 *.sln.docstates
+
+# Rust build artifacts
+/target/
+**/*.rs.bk
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
