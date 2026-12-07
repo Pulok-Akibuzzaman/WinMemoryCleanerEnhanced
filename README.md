@@ -186,7 +186,7 @@ This is a common issue that persists with every new app version. I constantly su
 **Solutions:**
 
 - **Quick workaround:** Add an exclusion to your antivirus app allowlist or to [Windows Security](https://support.microsoft.com/en-us/windows/add-an-exclusion-to-windows-security-811816c0-4dfd-af4a-47e4-c301afe13b26).
-- **Manual download & replacement:** If auto-update fails or you need a verified build, download the latest standalone `WinMemoryCleanerEnhanced.exe` directly from the [Download](#-download) section or the [Releases](https://github.com/IgorMundstein/WinMemoryCleaner/releases/latest) page and manually replace your existing executable. Run the new file as administrator.
+- **Manual download & replacement:** If auto-update fails or you need a verified build, download the latest standalone `WinMemoryCleanerEnhanced.exe` directly from the [Download](#-download) section or the [Releases](https://github.com/Pulok-Akibuzzaman/WinMemoryCleanerEnhanced/releases/latest) page and manually replace your existing executable. Run the new file as administrator.
 - **Long-term solution:** Please submit the application executable to Microsoft for malware analysis to help reduce false positives: [submit for analysis](https://www.microsoft.com/en-us/wdsi/filesubmission).
 
 #### Verify & replace executable (safe replacement)

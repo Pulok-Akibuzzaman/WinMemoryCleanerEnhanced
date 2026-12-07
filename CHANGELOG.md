@@ -1,3 +1,11 @@
+### 4.0.0
+
+**2026-12-08**
+
+- Complete rewrite in **Rust** (`wmc-core`, `wmc-platform`, `wmc-app`) with **GPUI** (Direct3D 11 iGPU-accelerated UI, inspired by Arke)
+- Zero .NET Framework / WPF runtime dependency; minimal idle RAM footprint with automatic working-set trimming
+- Preserved all 8 Windows memory optimization areas, Windows Service mode (`--service`), CLI mode (`--clean`, `--silent`, `--reset`), Dark/Light themes, and all 31 community localizations
+
 ### 3.0.9E
 
 **2026-10-17**

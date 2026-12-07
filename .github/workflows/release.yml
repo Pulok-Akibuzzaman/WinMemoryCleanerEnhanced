@@ -5,15 +5,14 @@ on:
     branches:
       - main
     paths:
-      - 'src/**'
-      - '.github/workflows/**'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - '.github/workflows/release.yml'
       - 'README.md'
+      - 'CHANGELOG.md'
   workflow_dispatch:
-    inputs:
-      force_version_from_file:
-        description: 'Set to "true" to IGNORE tag bumping and use the version from AssemblyInfo.cs.'
-        type: boolean
-        default: false
 
 permissions:
   contents: write
@@ -22,7 +21,7 @@ permissions:
 
 jobs:
   build:
-    name: Build and Sign for Release
+    name: Build Rust + GPUI Release
     runs-on: windows-latest
     outputs:
       new_tag: ${{ steps.version.outputs.new_tag }}
@@ -33,66 +32,44 @@ jobs:
         with:
           ref: main
 
-      - name: Cache NuGet packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.nuget/packages
-          key: nuget-${{ hashFiles('**/*.csproj') }}
-          restore-keys: |
-            nuget-
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@master
 
-      - name: Setup MSBuild
-        uses: microsoft/setup-msbuild@v2
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
 
       - name: Determine Release Version
         id: version
         shell: pwsh
         run: |
-          $assemblyInfoPath = "src/Properties/AssemblyInfo.cs"
-          $assemblyInfo = Get-Content $assemblyInfoPath
-          $infoVersionLine = $assemblyInfo | Select-String -Pattern 'AssemblyInformationalVersion\("([^"]+)"\)'
-          if ($infoVersionLine) {
-            $ver = $infoVersionLine.Matches.Groups[1].Value
+          $cargoToml = Get-Content "Cargo.toml" -Raw
+          if ($cargoToml -match 'version\s*=\s*"([^"]+)"') {
+            $ver = $Matches[1]
           } else {
-            $versionLine = $assemblyInfo | Select-String -Pattern 'AssemblyVersion\("([0-9\.]+)"\)'
-            $ver = ($versionLine.Matches.Groups[1].Value -split '\.')[0..2] -join '.'
+            Write-Error "Could not parse workspace version from Cargo.toml"
+            exit 1
           }
           $newTag = "v$ver"
           Write-Host "Determined Release Version: $ver (Tag: $newTag)"
           "new_tag=$newTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
           "app_version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
-      - name: Restore NuGet packages
-        shell: pwsh
-        run: nuget restore src\WinMemoryCleaner.sln
-
-      - name: Build solution
-        shell: pwsh
-        run: msbuild src\WinMemoryCleaner.sln /m /p:Configuration=Release /p:Platform="Any CPU" /p:IsCI=true /p:TreatWarningsAsErrors=false
-
       - name: Run Unit Tests (Release Gate)
         shell: pwsh
-        run: |
-          $testAssembly = "src\bin\Release\WinMemoryCleanerEnhanced.exe"  
-          $testRunner = "src\packages\NUnit.Runners.2.6.4\tools\nunit-console.exe"
-          
-          if (-Not (Test-Path $testRunner)) {
-            Write-Host "::error::Test runner not found at $testRunner"
-            exit 1
-          }
-          
-          Write-Host "Running release gate tests..."
-          & $testRunner $testAssembly /xml:TestResults.xml
-          
-          if ($LASTEXITCODE -ne 0) {
-            Write-Host "::error::Release aborted: Tests failed."
-            exit $LASTEXITCODE
-          }
+        run: cargo test --workspace
+
+      - name: Build Release Binary
+        shell: pwsh
+        run: cargo build --release -p wmc-app
 
       - name: Package Release Files
         shell: pwsh
         run: |
-          $sourceExe = "src\bin\Release\WinMemoryCleanerEnhanced.exe"
+          $sourceExe = "target\release\wmc-app.exe"
+          if (-Not (Test-Path $sourceExe)) {
+            Write-Error "Release binary not found at $sourceExe"
+            exit 1
+          }
           Copy-Item -Path $sourceExe -Destination "WinMemoryCleanerEnhanced.exe" -Force
           Compress-Archive -Path "WinMemoryCleanerEnhanced.exe", "README.md", "CHANGELOG.md" -DestinationPath "WinMemoryCleanerEnhanced.zip" -Force
 
@@ -159,24 +136,6 @@ jobs:
               Write-Error "Unexpected error: $($_.Exception.Message)"; exit 1
             }
           }
-      - name: Get commit date
-        id: commit_date
-        shell: pwsh
-        run: |
-          $date = (git show -s --format=%cd --date=short ${{ github.event.head_commit.id }}).Trim()
-          "date=$date" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-      - name: Format commit message for release notes
-        id: formatted_message
-        shell: pwsh
-        env:
-          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
-        run: |
-          $msg = @()
-          foreach ($line in $env:COMMIT_MESSAGE -split "`n") { $msg += "- $line" }
-          $body = $msg -join "`n"
-          "body<<EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "$body" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
-          "EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
       - name: Upload GitHub release assets
         if: steps.check_release.outputs.skip == 'false'
         uses: softprops/action-gh-release@v2
@@ -184,12 +143,12 @@ jobs:
           tag_name: ${{ needs.build.outputs.new_tag }}
           name: ${{ needs.build.outputs.new_tag }}
           body: |
-            ## Windows Memory Cleaner Enhanced ${{ needs.build.outputs.new_tag }}
+            ## Windows Memory Cleaner Enhanced ${{ needs.build.outputs.new_tag }} (Rust + GPUI)
 
-            Standalone portable release of WinMemoryCleanerEnhanced.
-            
+            Standalone native Windows executable powered by **Rust** and **GPUI** (iGPU-accelerated, zero .NET Framework dependency, minimal RAM footprint).
+
             ### Files Included:
-            - `WinMemoryCleanerEnhanced.exe` (Portable executable)
+            - `WinMemoryCleanerEnhanced.exe` (Portable native executable)
             - `WinMemoryCleanerEnhanced.zip` (Complete archive with README and CHANGELOG)
             - `checksums.txt` (SHA-256 verification hashes)
           files: |
@@ -200,12 +159,3 @@ jobs:
           prerelease: false
           make_latest: true
           generate_release_notes: true
-      
-      - name: Enable Verification Workflow
-        if: steps.check_release.outputs.skip == 'false'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: pwsh
-        run: |
-          gh workflow enable verify-and-test-packages.yml || true
