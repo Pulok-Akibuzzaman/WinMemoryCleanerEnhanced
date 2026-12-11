@@ -34,6 +34,13 @@ jobs:
 
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          targets: x86_64-pc-windows-gnu
+
+      - name: Configure GNU Windows toolchain
+        shell: pwsh
+        run: rustup override set 1.100.1-x86_64-pc-windows-gnu
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
