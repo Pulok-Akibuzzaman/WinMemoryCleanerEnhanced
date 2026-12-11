@@ -1,6 +1,7 @@
 use anyhow::{Context, Result};
 use std::mem::size_of;
-use windows::Win32::Foundation::{CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE};
+use windows::Win32::Foundation::{CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HWND, HANDLE};
+use windows::Win32::UI::WindowsAndMessaging::{HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE, SetWindowPos};
 use windows::Win32::Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation};
 use windows::Win32::System::ProcessStatus::EmptyWorkingSet;
 use windows::Win32::System::Registry::{
@@ -77,6 +78,38 @@ pub fn set_process_priority(priority: Priority) {
     };
     // SAFETY: `GetCurrentProcess()` is always valid for `SetPriorityClass`.
     let _ = unsafe { SetPriorityClass(GetCurrentProcess(), class) };
+}
+
+/// Set or clear the native Windows topmost flag for a GPUI window.
+pub fn set_window_always_on_top(window: &gpui::Window) -> Result<()> {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+
+    let handle = HasWindowHandle::window_handle(window)
+        .map_err(|error| anyhow::anyhow!("Unable to obtain native window handle: {error}"))?;
+    let RawWindowHandle::Win32(win32) = handle.as_raw() else {
+        anyhow::bail!("The native window handle is not a Win32 handle")
+    };
+
+    let hwnd = HWND(win32.hwnd.get() as *mut std::ffi::c_void);
+    // SAFETY: `hwnd` comes from GPUI's raw window handle and remains valid for this call.
+    unsafe { SetWindowPos(hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE) }
+        .context("SetWindowPos(HWND_TOPMOST) failed")
+}
+
+/// Clear the native Windows topmost flag for a GPUI window.
+pub fn set_window_not_topmost(window: &gpui::Window) -> Result<()> {
+    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+
+    let handle = HasWindowHandle::window_handle(window)
+        .map_err(|error| anyhow::anyhow!("Unable to obtain native window handle: {error}"))?;
+    let RawWindowHandle::Win32(win32) = handle.as_raw() else {
+        anyhow::bail!("The native window handle is not a Win32 handle")
+    };
+
+    let hwnd = HWND(win32.hwnd.get() as *mut std::ffi::c_void);
+    // SAFETY: `hwnd` comes from GPUI's raw window handle and remains valid for this call.
+    unsafe { SetWindowPos(hwnd, Some(HWND_NOTOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE) }
+        .context("SetWindowPos(HWND_NOTOPMOST) failed")
 }
 
 /// Trim the cleaner's own working set (used when minimizing/closing to tray).

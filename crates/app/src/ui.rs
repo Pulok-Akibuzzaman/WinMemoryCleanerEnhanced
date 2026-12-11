@@ -243,6 +243,12 @@ impl MainView {
                 ));
                 view.last_report = Some(report);
                 trim_own_working_set();
+                if view.settings.show_optimization_notifications {
+                    cx.show_system_notification(TrayController::notification(
+                        APP_TITLE,
+                        &view.status_message.clone().unwrap_or_else(|| "Memory optimization completed".to_string()),
+                    ));
+                }
                 if view.settings.close_after_optimization {
                     cx.quit();
                 }

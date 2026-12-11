@@ -71,6 +71,8 @@ fn main() {
 
     gpui_platform::application().run(move |cx| {
         let bounds = Bounds::centered(None, initial_size, cx);
+        let close_to_tray = initial_settings.close_to_tray;
+        let always_on_top = initial_settings.always_on_top;
         let _ = cx.open_window(
             WindowOptions {
                 window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -83,7 +85,21 @@ fn main() {
                 }),
                 ..Default::default()
             },
-            |window, cx| cx.new(|cx| MainView::new(window, cx)),
+            |window, cx| {
+                if always_on_top {
+                    let _ = wmc_platform::set_window_always_on_top(window);
+                }
+                window.on_window_should_close(cx, move |_window, _cx| {
+                    if close_to_tray {
+                        // The tray controller keeps the process alive; closing is handled
+                        // as minimize-to-tray by intercepting the close request.
+                        false
+                    } else {
+                        true
+                    }
+                });
+                cx.new(|cx| MainView::new(window, cx))
+            },
         );
     });
 }

@@ -6566,7 +6566,9 @@ name = "wmc-platform"
 version = "4.0.0"
 dependencies = [
  "anyhow",
+ "gpui-pre",
  "log",
+ "raw-window-handle",
  "windows 0.62.2",
  "windows-service",
  "wmc-core",

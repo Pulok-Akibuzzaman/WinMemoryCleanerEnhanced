@@ -1,5 +1,6 @@
 use tray_icon::menu::{Menu, MenuId, MenuItem};
 use tray_icon::{Icon, TrayIcon, TrayIconBuilder};
+use gpui::{SharedString, SystemNotification};
 use wmc_core::{APP_TITLE, Localizer, Settings};
 
 pub struct TrayController {
@@ -46,6 +47,15 @@ impl TrayController {
             let _ = self._tray.set_icon(Some(icon));
         }
         let _ = self._tray.set_tooltip(Some(tooltip));
+    }
+
+    pub fn notification(title: &str, body: &str) -> SystemNotification {
+        SystemNotification {
+            tag: SharedString::from("wmc-optimization"),
+            title: SharedString::from(title.to_string()),
+            body: SharedString::from(body.to_string()),
+            actions: Vec::new(),
+        }
     }
 }
 

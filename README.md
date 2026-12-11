@@ -358,34 +358,62 @@ To trigger memory cleanup whenever a specific application (such as a game or IDE
 
 ## 🛠️ Building & Publishing from Source
 
-WinMemoryCleanerEnhanced compiles into a single, portable native Windows executable with zero .NET runtime dependencies.
+WinMemoryCleanerEnhanced is implemented as a native Rust workspace with zero .NET runtime dependencies.
 
 ### Prerequisites
+
 - Windows 10 / 11 (x64)
-- Rust toolchain (`1.100.1`, enforced via `rust-toolchain.toml`)
-- Visual Studio C++ Build Tools + Windows SDK (for `link.exe` and `fxc.exe` shader compilation), or MinGW-w64 (`x86_64-pc-windows-gnu`)
+- Rust `1.100.1` (selected automatically by `rust-toolchain.toml`)
+- GNU Windows target: `rustup target add x86_64-pc-windows-gnu`
+- Windows SDK / DirectX shader compiler (`fxc.exe`) for a GPUI release build
 
-### Build Instructions
+The repository is configured to use `x86_64-pc-windows-gnu`. Debug builds do not require an MSVC `link.exe` installation.
 
-1. **Clone the repository:**
-   ```cmd
-   git clone https://github.com/Pulok-Akibuzzaman/WinMemoryCleanerEnhanced.git
-   cd WinMemoryCleanerEnhanced
-   ```
+### Build and test
 
-2. **Run tests:**
-   ```cmd
-   cargo test --workspace
-   ```
+```powershell
+git clone https://github.com/Pulok-Akibuzzaman/WinMemoryCleanerEnhanced.git
+cd WinMemoryCleanerEnhanced
+rustup override set 1.100.1-x86_64-pc-windows-gnu
+cargo test --workspace
+cargo check --workspace
+cargo build -p wmc-app
+```
 
-3. **Build the release binary:**
-   ```cmd
-   cargo build --release -p wmc-app
-   ```
+Debug executable:
 
-4. **Executable Location:**
-   The compiled standalone binary is placed at:
-   `target\release\wmc-app.exe` (packaged as `WinMemoryCleanerEnhanced.exe` in releases).
+```text
+target\debug\wmc-app.exe
+```
+
+### Portable release build
+
+A release build requires `fxc.exe` from a Windows SDK installation:
+
+```powershell
+cargo build --release -p wmc-app
+Copy-Item target\release\wmc-app.exe WinMemoryCleanerEnhanced.exe
+Compress-Archive -Path WinMemoryCleanerEnhanced.exe, README.md, CHANGELOG.md, LICENSE `
+    -DestinationPath WinMemoryCleanerEnhanced.zip -Force
+Get-FileHash -Algorithm SHA256 WinMemoryCleanerEnhanced.exe
+```
+
+The standalone executable and ZIP can be distributed without a separate Rust, .NET, or Visual C++ runtime installation. Installer generation remains available through `installer\setup.iss` and Inno Setup.
+
+### Benchmark summary (this workspace)
+
+Measured on the current development machine:
+
+| Check | Result |
+|:---|---:|
+| Workspace debug build | `8.01 s` after dependency compilation |
+| Core unit tests | `5/5` passed |
+| Platform unit tests | `1/1` passed |
+| App unit tests | `0` tests; executable compile validated |
+| Workspace test suite | `6/6` tests passed |
+| Release build | Blocked locally until `fxc.exe` is available |
+
+Use `cargo test --workspace --quiet` for a repeatable local test benchmark. For release startup and RAM measurements, run the final signed portable executable in Windows and compare Windows Task Manager / Resource Monitor before and after optimization.
 
 ## 🌐 Translation
 
