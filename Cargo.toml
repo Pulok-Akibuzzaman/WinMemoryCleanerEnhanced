@@ -17,9 +17,7 @@ license = "GPL-3.0-only"
 wmc-core = { path = "crates/core" }
 wmc-platform = { path = "crates/platform" }
 
-# GPUI (Zed's iGPU-accelerated UI framework, matching Koimsurai/Arke)
-gpui = { package = "gpui-pre", version = "=0.3.14" }
-gpui_platform = { package = "gpui-pre-platform", version = "=0.3.14" }
+# Windows UI is implemented directly with Win32 to keep the executable lightweight.
 
 # Windows APIs & Service
 windows = "0.62"

@@ -11,16 +11,12 @@ workspace = true
 [dependencies]
 wmc-core = { workspace = true }
 wmc-platform = { workspace = true }
-anyhow = { workspace = true }
-gpui = { workspace = true }
-gpui_platform = { workspace = true }
-global-hotkey = { workspace = true }
-log = { workspace = true }
-parking_lot = { workspace = true }
-tray-icon = { workspace = true }
 windows = { workspace = true, features = [
     "Win32_Foundation",
-    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_UI_Controls",
     "Win32_UI_WindowsAndMessaging",
 ] }
 

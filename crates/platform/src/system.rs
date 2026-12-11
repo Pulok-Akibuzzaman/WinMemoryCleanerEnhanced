@@ -80,34 +80,16 @@ pub fn set_process_priority(priority: Priority) {
     let _ = unsafe { SetPriorityClass(GetCurrentProcess(), class) };
 }
 
-/// Set or clear the native Windows topmost flag for a GPUI window.
-pub fn set_window_always_on_top(window: &gpui::Window) -> Result<()> {
-    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-
-    let handle = HasWindowHandle::window_handle(window)
-        .map_err(|error| anyhow::anyhow!("Unable to obtain native window handle: {error}"))?;
-    let RawWindowHandle::Win32(win32) = handle.as_raw() else {
-        anyhow::bail!("The native window handle is not a Win32 handle")
-    };
-
-    let hwnd = HWND(win32.hwnd.get() as *mut std::ffi::c_void);
-    // SAFETY: `hwnd` comes from GPUI's raw window handle and remains valid for this call.
+/// Set or clear the native Windows topmost flag for a Win32 window.
+pub fn set_window_always_on_top(hwnd: HWND) -> Result<()> {
+    // SAFETY: `hwnd` is supplied by the Win32 window procedure and is valid during the call.
     unsafe { SetWindowPos(hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE) }
         .context("SetWindowPos(HWND_TOPMOST) failed")
 }
 
-/// Clear the native Windows topmost flag for a GPUI window.
-pub fn set_window_not_topmost(window: &gpui::Window) -> Result<()> {
-    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-
-    let handle = HasWindowHandle::window_handle(window)
-        .map_err(|error| anyhow::anyhow!("Unable to obtain native window handle: {error}"))?;
-    let RawWindowHandle::Win32(win32) = handle.as_raw() else {
-        anyhow::bail!("The native window handle is not a Win32 handle")
-    };
-
-    let hwnd = HWND(win32.hwnd.get() as *mut std::ffi::c_void);
-    // SAFETY: `hwnd` comes from GPUI's raw window handle and remains valid for this call.
+/// Clear the native Windows topmost flag for a Win32 window.
+pub fn set_window_not_topmost(hwnd: HWND) -> Result<()> {
+    // SAFETY: `hwnd` is supplied by the Win32 window procedure and is valid during the call.
     unsafe { SetWindowPos(hwnd, Some(HWND_NOTOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE) }
         .context("SetWindowPos(HWND_NOTOPMOST) failed")
 }

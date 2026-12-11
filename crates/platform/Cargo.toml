@@ -10,8 +10,6 @@ workspace = true
 
 [dependencies]
 wmc-core = { workspace = true }
-gpui = { workspace = true }
-raw-window-handle = "0.6"
 anyhow = { workspace = true }
 log = { workspace = true }
 windows-service = { workspace = true }
